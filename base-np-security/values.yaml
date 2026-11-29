@@ -80,4 +80,9 @@ networkPolicies:
 
 standardNetworkPolicies:
   denyAll: true
+  # Blocks egress to 169.254.169.254. Rendered only when denyAll is off: denyAll
+  # already blocks it, and NetworkPolicies cannot deny one address on their own.
   blockCloudMetadata: true
+  # Lets every pod reach kube-dns (kube-system, k8s-app=kube-dns) on port 53.
+  # Needed with denyAll unless the namespace's own policies allow DNS.
+  allowDNS: false

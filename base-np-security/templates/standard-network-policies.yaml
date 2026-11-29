@@ -13,9 +13,15 @@ spec:
   ingress: []
   egress: []
 {{- end }}
+{{- /*
+NetworkPolicies only allow, they cannot deny. With denyAll on, egress to the
+metadata endpoint is already blocked, and an allow-all-except rule here would
+reopen every other destination, so the rule is rendered only without denyAll.
+Before chart 1.0.4 this policy allowed egress to 169.254.169.254 alone, which
+opened the endpoint instead of blocking it.
+*/}}
+{{- if and .Values.standardNetworkPolicies.blockCloudMetadata (not .Values.standardNetworkPolicies.denyAll) }}
 ---
-
-{{- if .Values.standardNetworkPolicies.blockCloudMetadata }}
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -29,5 +35,36 @@ spec:
   egress:
     - to:
         - ipBlock:
-            cidr: 169.254.169.254/32
+            cidr: 0.0.0.0/0
+            except:
+              - 169.254.169.254/32
+        - ipBlock:
+            cidr: ::/0
+{{- end }}
+{{- if .Values.standardNetworkPolicies.allowDNS }}
+---
+# denyAll also blocks DNS; this lets every pod in the namespace reach kube-dns.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns-{{ include "base-np-security.fullname" . }}
+  labels:
+    {{- include "base-np-security.labels" . | nindent 4 }}
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
 {{- end }}
