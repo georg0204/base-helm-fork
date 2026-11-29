@@ -245,3 +245,21 @@ Empty fields are dropped so the rendered filter only carries what was asked for.
 {{- end -}}
 {{- dict "type" "CORS" "cors" $spec | toYaml -}}
 {{- end }}
+
+{{/*
+Workload kind: Deployment (default) or StatefulSet.
+*/}}
+{{- define "base-app.workloadKind" -}}
+{{- $k := (.Values.workload).kind | default "Deployment" -}}
+{{- if not (has $k (list "Deployment" "StatefulSet")) -}}
+{{- fail (printf "workload.kind must be Deployment or StatefulSet, got %q" $k) -}}
+{{- end -}}
+{{- $k -}}
+{{- end }}
+
+{{/*
+Headless Service of a StatefulSet.
+*/}}
+{{- define "base-app.headlessServiceName" -}}
+{{- printf "%s-headless" (include "base-app.fullname" .) | trunc 63 | trimSuffix "-" -}}
+{{- end }}

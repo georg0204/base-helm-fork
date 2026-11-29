@@ -22,6 +22,39 @@ envFrom: []
 #     items: # optional
 #       - key: password
 
+# Extra environment variables as a list, for entries env above cannot express
+# (valueFrom: secretKeyRef, fieldRef, resourceFieldRef).
+extraEnv: []
+# - name: GOMEMLIMIT
+#   valueFrom:
+#     resourceFieldRef:
+#       resource: limits.memory
+
+# Seconds the pod gets between SIGTERM and SIGKILL. Left empty, Kubernetes' 30.
+terminationGracePeriodSeconds:
+
+# Deployment (default) or StatefulSet. A StatefulSet gets stable pod names, a
+# headless Service <fullname>-headless and one volume per replica from
+# statefulSet.volumeClaimTemplates. deploymentStrategy applies to a Deployment only.
+workload:
+  kind: Deployment
+
+statefulSet:
+  podManagementPolicy: OrderedReady # Parallel
+  updateStrategy:
+    type: RollingUpdate
+  # Keep (default) or Delete the volumes when the StatefulSet is deleted or scaled down.
+  persistentVolumeClaimRetentionPolicy: {}
+  # whenDeleted: Retain
+  # whenScaled: Retain
+  publishNotReadyAddresses: false
+  # One volume per replica, mounted through volumeMounts by name.
+  volumeClaimTemplates: []
+  # - name: data
+  #   size: 5Gi
+  #   storageClassName: local-path
+  #   accessModes: [ReadWriteOnce]
+
 deploymentStrategy:
   type: RollingUpdate # Recreate
   rollingUpdate:

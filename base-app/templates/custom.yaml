@@ -1,2 +1,2 @@
-{{ .Values.customResources }}
-
+{{- /* Rendered through tpl, so custom resources can use release values: {{ include "base-app.fullname" . }} */}}
+{{ tpl .Values.customResources . }}

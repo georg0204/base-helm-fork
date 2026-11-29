@@ -1,0 +1,22 @@
+{{- if eq (include "base-app.workloadKind" .) "StatefulSet" }}
+# Governs the StatefulSet's stable pod names (<pod>.<service>), and lets a
+# scraper reach every replica directly.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "base-app.headlessServiceName" . }}
+  labels:
+    {{- include "base-app.labels" . | nindent 4 }}
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: {{ .Values.statefulSet.publishNotReadyAddresses }}
+  ports:
+  {{- range .Values.service.ports }}
+  - name: {{ .name }}
+    port: {{ .servicePort }}
+    targetPort: {{ .containerPort }}
+    protocol: {{ .protocol }}
+  {{- end }}
+  selector:
+    {{- include "base-app.selectorLabels" . | nindent 4 }}
+{{- end }}
