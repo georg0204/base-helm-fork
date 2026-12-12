@@ -12,6 +12,8 @@ spec:
   {{- if hasKey .Values.pdb "maxUnavailable" }}
   maxUnavailable: {{ .Values.pdb.maxUnavailable }}
   {{- end }}
+  # A crash-looping pod must not block node drains.
+  unhealthyPodEvictionPolicy: {{ .Values.pdb.unhealthyPodEvictionPolicy | default "AlwaysAllow" }}
   selector:
     matchLabels:
       {{- include "base-app.selectorLabels" . | nindent 6 }}

@@ -96,9 +96,15 @@ image:
   pullPolicy: IfNotPresent
   # Overrides the image tag whose default is the chart appVersion.
   tag: ""
+  # Pins the image by digest (sha256:…; use the multi-arch index digest). When set, it is used instead of the tag,
+  # which is mutable.
+  digest: ""
 
 # This is for the secretes for pulling an image from a private repository more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
 imagePullSecrets: []
+
+# Kubernetes injects every Service of the namespace as environment variables by default; nothing here uses them.
+enableServiceLinks: false
 # This is to override the chart name.
 nameOverride: ""
 fullnameOverride: ""
@@ -346,19 +352,6 @@ tls:
     duration: ""
     renewBefore: ""
 
-resources:
-  {}
-  # We usually recommend not to specify default resources and to leave this as a conscious
-  # choice for the user. This also increases chances charts run on environments with little
-  # resources, such as Minikube. If you do want to specify resources, uncomment the following
-  # lines, adjust them as necessary, and remove the curly braces after 'resources:'.
-  # limits:
-  #   cpu: 100m
-  #   memory: 128Mi
-  # requests:
-  #   cpu: 100m
-  #   memory: 128Mi
-
 # This is to setup the liveness and readiness probes more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
 enableLivenessProbe: true # to not have to remove the livenessProbe.enabled field
 livenessProbe:
@@ -383,6 +376,8 @@ pdb:
   enabled: false
   # minAvailable: 1
   # maxUnavailable: 1
+  # IfHealthyBudget or AlwaysAllow (default): whether a pod that is not ready may be evicted past the budget.
+  # unhealthyPodEvictionPolicy: AlwaysAllow
 
 # Additional volumes on the output Deployment definition.
 volumes: []

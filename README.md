@@ -15,6 +15,7 @@ This chart aims to deliver an easy-to-use, configurable solution for securing na
 Fork of [TheDeveloper10/base-helm](https://github.com/TheDeveloper10/base-helm), kept in sync with it (`git fetch upstream`). Changes made here, candidates for upstream:
 
 - **base-app 1.4.0**: `workload.kind: StatefulSet` with `statefulSet.volumeClaimTemplates` (one volume per replica) and a headless Service `<fullname>-headless`; `extraEnv` for entries `env` cannot express (`valueFrom`); `terminationGracePeriodSeconds`; `customResources` rendered through `tpl`; the HPA targets the chosen workload kind. With the default values the output is the same as 1.3.2.
+- **base-app 1.5.0**: `image.digest` pins the image by digest (`repository@sha256:…`, used instead of the tag); `enableServiceLinks` (default `false`: Service variables are no longer injected into pods); the PodDisruptionBudget sets `unhealthyPodEvictionPolicy` (default `AlwaysAllow`, so a crash-looping pod cannot block a node drain); a duplicate `resources:` key in values.yaml removed. With default values the output differs from 1.4.0 only by `enableServiceLinks: false` and, when the PDB is on, `unhealthyPodEvictionPolicy`.
 - **base-np-security 1.0.4**: `blockCloudMetadata` used to *allow* egress to 169.254.169.254 (NetworkPolicies only allow); it now allows all egress except that address, and only when `denyAll` is off, since `denyAll` already blocks it. New opt-in `allowDNS` lets every pod reach kube-dns, which `denyAll` otherwise blocks.
 
 # Public
